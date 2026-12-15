@@ -1,123 +1,203 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="An interactive love letter with an opening envelope, a large paper note, and typewriter text."
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Una carta de Navidad dentro de un sobre." />
+    <meta name="robots" content="noindex, nofollow" />
     <meta name="darkreader-lock" />
-    <meta name="color-scheme" content="only dark" />
-    <meta name="theme-color" content="#170912" />
-    <title>Love Letter</title>
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#d4648d" />
+    <title>Una carta para ti</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="scene-noise" aria-hidden="true"></div>
-    <div class="background-glow" aria-hidden="true"></div>
-    <div class="particles" id="particles" aria-hidden="true"></div>
+    <!-- Dibujos reutilizables: la nochebuena, el pino y el copo -->
+    <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="petalDeep" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#b3245a" />
+          <stop offset="1" stop-color="#e65587" />
+        </linearGradient>
+        <linearGradient id="petalLight" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#dd4379" />
+          <stop offset="1" stop-color="#ff9dbc" />
+        </linearGradient>
+        <linearGradient id="pineFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cf7596" />
+          <stop offset="1" stop-color="#b3557c" />
+        </linearGradient>
+
+        <g id="leaf">
+          <path d="M0 0 C-17 -18 -19 -44 0 -66 C19 -44 17 -18 0 0Z" fill="#3f7461" />
+          <path d="M0 -8 V-56" fill="none" stroke="#6d9c86" stroke-width="1.2" stroke-linecap="round" />
+        </g>
+        <g id="petalBack">
+          <path d="M0 0 C-19 -15 -19 -37 0 -58 C19 -37 19 -15 0 0Z" fill="url(#petalDeep)" />
+          <path d="M0 -12 V-48 M0 -24 L-7 -32 M0 -24 L7 -32" fill="none" stroke="#ffc2d5" stroke-opacity=".45" stroke-width="1" stroke-linecap="round" />
+        </g>
+        <g id="petalFront">
+          <path d="M0 0 C-14 -10 -15 -25 0 -40 C15 -25 14 -10 0 0Z" fill="url(#petalLight)" />
+          <path d="M0 -10 V-32" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-linecap="round" />
+        </g>
+        <symbol id="nochebuena" viewBox="-70 -70 140 140" overflow="visible">
+          <use href="#leaf" transform="rotate(28)" />
+          <use href="#leaf" transform="rotate(148)" />
+          <use href="#leaf" transform="rotate(268)" />
+          <use href="#petalBack" />
+          <use href="#petalBack" transform="rotate(60)" />
+          <use href="#petalBack" transform="rotate(120)" />
+          <use href="#petalBack" transform="rotate(180)" />
+          <use href="#petalBack" transform="rotate(240)" />
+          <use href="#petalBack" transform="rotate(300)" />
+          <use href="#petalFront" transform="rotate(30)" />
+          <use href="#petalFront" transform="rotate(90)" />
+          <use href="#petalFront" transform="rotate(150)" />
+          <use href="#petalFront" transform="rotate(210)" />
+          <use href="#petalFront" transform="rotate(270)" />
+          <use href="#petalFront" transform="rotate(330)" />
+          <g fill="#ffd67c" stroke="#c98428" stroke-width=".8">
+            <circle r="4" />
+            <circle cx="7" cy="-2" r="3.2" />
+            <circle cx="-5" cy="-6" r="3.2" />
+            <circle cx="-6" cy="4" r="3.2" />
+            <circle cx="3" cy="7" r="3.2" />
+          </g>
+        </symbol>
+
+        <symbol id="pine" viewBox="0 0 120 190" overflow="visible">
+          <rect x="54" y="160" width="12" height="30" rx="3" fill="#94456a" />
+          <path d="M60 78 C74 112 94 138 114 158 Q86 174 60 168 Q34 174 6 158 C26 138 46 112 60 78Z" fill="url(#pineFill)" />
+          <path d="M60 40 C71 70 86 92 102 108 Q80 122 60 117 Q40 122 18 108 C34 92 49 70 60 40Z" fill="url(#pineFill)" />
+          <path d="M60 4 C68 30 78 48 90 62 Q74 74 60 70 Q46 74 30 62 C42 48 52 30 60 4Z" fill="url(#pineFill)" />
+          <path d="M60 4 C65 20 71 33 78 44 Q69 39 64 47 Q58 38 51 47 Q47 41 42 45 C49 33 55 20 60 4Z" fill="#fff6f9" />
+          <path d="M18 108 Q28 102 36 109 Q46 101 56 111 Q66 102 76 109 Q88 101 102 108 Q80 122 60 117 Q40 122 18 108Z" fill="#fff6f9" opacity=".92" />
+          <path d="M6 158 Q20 150 32 159 Q46 150 60 161 Q74 150 88 159 Q100 150 114 158 Q86 174 60 168 Q34 174 6 158Z" fill="#fff6f9" opacity=".92" />
+          <g class="lights" fill="#ffe3a0">
+            <circle cx="52" cy="58" r="2.6" /><circle cx="70" cy="60" r="2.6" />
+            <circle cx="44" cy="94" r="2.8" /><circle cx="62" cy="99" r="2.8" /><circle cx="79" cy="93" r="2.8" />
+            <circle cx="36" cy="140" r="3" /><circle cx="58" cy="146" r="3" /><circle cx="82" cy="139" r="3" />
+          </g>
+        </symbol>
+
+        <symbol id="flake" viewBox="-12 -12 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M0 -10V10 M-3 -8L0 -5L3 -8 M-3 8L0 5L3 8" />
+            <path d="M0 -10V10 M-3 -8L0 -5L3 -8 M-3 8L0 5L3 8" transform="rotate(60)" />
+            <path d="M0 -10V10 M-3 -8L0 -5L3 -8 M-3 8L0 5L3 8" transform="rotate(120)" />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <svg class="landscape" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f9c3d4" /><stop offset="1" stop-color="#f6b3c9" />
+        </linearGradient>
+        <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fddde7" /><stop offset="1" stop-color="#f9c9d8" />
+        </linearGradient>
+        <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff8fa" /><stop offset="1" stop-color="#fde0e9" />
+        </linearGradient>
+      </defs>
+      <path d="M0 150 C180 60 330 70 520 130 S880 190 1080 110 S1440 50 1600 130 V500 H0Z" fill="url(#hillFar)" />
+      <g opacity=".6">
+        <use href="#pine" x="300" y="22" width="50" height="79" />
+        <use href="#pine" x="352" y="36" width="40" height="63" />
+        <use href="#pine" x="1180" y="22" width="46" height="73" />
+      </g>
+      <path d="M0 240 C220 150 420 170 640 230 S1090 270 1270 200 S1500 170 1600 200 V500 H0Z" fill="url(#hillMid)" />
+      <use href="#pine" x="120" y="30" width="112" height="177" />
+      <use href="#pine" x="232" y="82" width="76" height="120" />
+      <use href="#pine" x="1330" y="28" width="104" height="165" />
+      <use href="#pine" x="1440" y="64" width="78" height="124" />
+      <path d="M0 330 C260 250 520 290 800 310 S1330 320 1600 260 V500 H0Z" fill="url(#hillNear)" />
+      <g class="pines-near">
+        <use href="#pine" x="562" y="345" width="66" height="105" />
+        <use href="#pine" x="622" y="392" width="44" height="70" />
+        <use href="#pine" x="972" y="362" width="58" height="92" />
+      </g>
+    </svg>
+
+    <div class="snow" id="snow" aria-hidden="true"></div>
 
     <main class="app" id="app">
-      <section class="stage" aria-label="Interactive love letter">
+      <section class="stage" aria-label="Carta de Navidad">
         <div class="envelope-wrap" id="envelopeWrap">
-          <button class="envelope" id="envelopeButton" type="button" aria-label="Open the envelope">
+          <button class="envelope" id="envelopeButton" type="button" aria-label="Abrir el sobre">
             <span class="envelope-shadow" aria-hidden="true"></span>
             <svg class="envelope-art" viewBox="0 0 520 380" aria-hidden="true" focusable="false">
               <defs>
-                <linearGradient id="envBody" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#f4cfaa" />
-                  <stop offset="0.52" stop-color="#dda37d" />
-                  <stop offset="1" stop-color="#bd705d" />
+                <linearGradient id="envSide" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffe4ec" /><stop offset="1" stop-color="#f9c4d4" />
                 </linearGradient>
-                <linearGradient id="envFront" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#efc49e" />
-                  <stop offset="0.58" stop-color="#db9474" />
-                  <stop offset="1" stop-color="#b76356" />
+                <linearGradient id="envFront" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffeef3" /><stop offset="1" stop-color="#fbcddb" />
                 </linearGradient>
-                <linearGradient id="envLight" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#ffe6c5" />
-                  <stop offset="1" stop-color="#e2aa86" />
+                <linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffdce7" /><stop offset="1" stop-color="#fff1f5" />
                 </linearGradient>
-                <linearGradient id="envFlapOpen" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#f2bf95" />
-                  <stop offset="0.64" stop-color="#d58f70" />
-                  <stop offset="1" stop-color="#bd6f5c" />
-                </linearGradient>
-                <linearGradient id="envFlapClosed" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#ffdcb9" />
-                  <stop offset="0.58" stop-color="#e6a984" />
-                  <stop offset="1" stop-color="#c17762" />
-                </linearGradient>
-                <linearGradient id="paperSmall" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#fff8ec" />
-                  <stop offset="1" stop-color="#ead1b1" />
-                </linearGradient>
-                <radialGradient id="sealGrad" cx="34%" cy="26%" r="72%">
-                  <stop offset="0" stop-color="#da5065" />
-                  <stop offset="0.55" stop-color="#9d1730" />
-                  <stop offset="1" stop-color="#691021" />
-                </radialGradient>
-                <filter id="softShadow" x="-20%" y="-20%" width="140%" height="150%">
-                  <feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#13040c" flood-opacity="0.34" />
-                </filter>
-                <filter id="foldShadow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#743d34" flood-opacity="0.28" />
-                </filter>
+                <pattern id="envLiner" width="36" height="36" patternUnits="userSpaceOnUse">
+                  <rect width="36" height="36" fill="#b92d60" />
+                  <g fill="none" stroke="#ffc9d9" stroke-width="1.1" stroke-linecap="round" opacity=".85">
+                    <path d="M9 4V14 M4.7 6.5L13.3 11.5 M13.3 6.5L4.7 11.5" />
+                    <path d="M27 22V32 M22.7 24.5L31.3 29.5 M31.3 24.5L22.7 29.5" />
+                  </g>
+                  <g fill="#ffc9d9" opacity=".7"><circle cx="27" cy="9" r="1.3" /><circle cx="9" cy="27" r="1.3" /></g>
+                </pattern>
                 <clipPath id="envClip">
                   <path d="M48 128 Q48 103 76 103 H444 Q472 103 472 128 V318 Q472 356 428 356 H92 Q48 356 48 318 Z" />
                 </clipPath>
               </defs>
 
-              <g class="env-open-flap">
-                <path d="M68 112 L258 23 Q260 21 262 23 L452 112 L452 132 L318 244 Q260 292 202 244 L68 132 Z" />
-                <path class="env-flap-highlight" d="M82 111 L258 32 Q260 31 262 32 L438 111" />
-              </g>
-
-              <g class="env-body" filter="url(#softShadow)">
-                <path class="env-back-panel" d="M48 128 Q48 103 76 103 H444 Q472 103 472 128 V318 Q472 356 428 356 H92 Q48 356 48 318 Z" />
-                <path class="env-inner-left" d="M52 146 Q56 121 82 121 H132 L236 217 L80 332 Q52 343 52 316 Z" />
-                <path class="env-inner-right" d="M468 146 Q464 121 438 121 H388 L284 217 L440 332 Q468 343 468 316 Z" />
-              </g>
-
-              <g class="preview-letter">
-                <rect x="105" y="73" width="310" height="230" rx="11" />
-                <path d="M128 107 H392 M128 139 H392 M128 171 H392 M128 203 H392 M128 235 H392" />
-              </g>
+              <path class="env-back-panel" d="M48 128 Q48 103 76 103 H444 Q472 103 472 128 V318 Q472 356 428 356 H92 Q48 356 48 318 Z" />
 
               <g class="env-front" clip-path="url(#envClip)">
-                <path class="front-left-svg" d="M48 132 L260 242 L48 356 Z" />
-                <path class="front-right-svg" d="M472 132 L260 242 L472 356 Z" />
-                <path class="front-bottom-svg" d="M48 356 L228 222 Q260 198 292 222 L472 356 Z" />
-                <path class="front-seam-left" d="M48 356 L228 222 Q260 198 292 222 L472 356" />
+                <path class="front-side" d="M48 132 L260 242 L48 356 Z" />
+                <path class="front-side" d="M472 132 L260 242 L472 356 Z" />
+                <path class="front-bottom" d="M48 356 L228 222 Q260 198 292 222 L472 356 Z" />
               </g>
 
-              <g class="env-closed-flap" clip-path="url(#envClip)">
-                <path d="M76 103 H444 Q465 103 467 124 Q468 133 459 140 L282 254 Q260 269 238 254 L61 140 Q52 133 53 124 Q55 103 76 103 Z" />
-                <path class="closed-flap-edge" d="M62 139 L238 254 Q260 269 282 254 L458 139" />
+              <g class="env-closed-flap">
+                <path class="flap-paper" d="M76 103 H444 Q472 103 472 128 V131 Q472 136 464 141 L282 254 Q260 269 238 254 L56 141 Q48 136 48 131 V128 Q48 103 76 103 Z" />
+                <path class="flap-liner" d="M82 103 H438 Q450 112 440 130 L277 236 Q260 247 243 236 L80 130 Q70 112 82 103 Z" />
               </g>
 
-              <g class="wax-seal-svg">
-                <circle cx="260" cy="224" r="29" />
-                <circle class="seal-dot seal-dot-left" cx="247" cy="216" r="5" />
-                <circle class="seal-dot seal-dot-right" cx="275" cy="209" r="5" />
-                <text x="260" y="232" text-anchor="middle">♥</text>
+              <g class="seal">
+                <g class="seal-flower"><use href="#nochebuena" x="200" y="178" width="120" height="120" /></g>
               </g>
             </svg>
           </button>
         </div>
 
-        <article class="letter-dialog" id="letterDialog" aria-live="polite" aria-label="Love letter">
-          <div class="paper-shadow" aria-hidden="true"></div>
+        <article class="letter-dialog" id="letterDialog" aria-label="Carta">
           <div class="paper">
-            <div class="paper-texture" aria-hidden="true"></div>
-            <button class="close-letter" id="closeLetter" type="button" aria-label="Close the letter"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18" /></svg></button>
-            <p class="typed-message" aria-label="Letter text">
-              <span id="typedText"></span><span class="cursor" id="cursor" aria-hidden="true"></span>
-            </p>
+            <div class="paper-border" aria-hidden="true"></div>
+            <svg class="paper-flowers paper-flowers-start" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <use href="#leaf" transform="translate(90 50) rotate(82) scale(1.05)" />
+              <use href="#leaf" transform="translate(50 90) rotate(188) scale(1.05)" />
+              <use href="#nochebuena" x="-12" y="-12" width="140" height="140" />
+              <use href="#nochebuena" x="100" y="1" width="54" height="54" />
+            </svg>
+            <svg class="paper-flowers paper-flowers-end" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <use href="#leaf" transform="translate(90 50) rotate(82) scale(1.05)" />
+              <use href="#leaf" transform="translate(50 90) rotate(188) scale(1.05)" />
+              <use href="#nochebuena" x="-12" y="-12" width="140" height="140" />
+              <use href="#nochebuena" x="1" y="100" width="54" height="54" />
+            </svg>
+            <button class="close-letter" id="closeLetter" type="button" aria-label="Cerrar la carta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18" /></svg></button>
+            <div class="message-area" id="messageArea">
+              <p class="typed-message" id="typedMessage">
+                <span id="typedText"></span><span class="cursor" id="cursor" aria-hidden="true"></span>
+              </p>
+            </div>
           </div>
         </article>
+
+        <p class="hint" aria-hidden="true">Toca el sobre para abrirlo</p>
       </section>
     </main>
 

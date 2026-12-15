@@ -1,10 +1,16 @@
-const CONFIG = { message: "You are my favorite place to come back to", typingSpeed: 54, particles: 52 };
+const CONFIG = {
+  message: "", // Escribe aquí tu carta, entre las comillas. Usa \n para un salto de línea.
+  typingSpeed: 54,
+  snowflakes: 60,
+};
 const app = document.querySelector('#app');
 const stage = document.querySelector('.stage');
-const particles = document.querySelector('#particles');
+const snow = document.querySelector('#snow');
 const envelopeButton = document.querySelector('#envelopeButton');
 const letterDialog = document.querySelector('#letterDialog');
 const closeLetter = document.querySelector('#closeLetter');
+const messageArea = document.querySelector('#messageArea');
+const typedMessage = document.querySelector('#typedMessage');
 const typedText = document.querySelector('#typedText');
 const cursor = document.querySelector('#cursor');
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,19 +23,16 @@ front.setAttribute('focusable', 'false');
 const flapLayer = front.cloneNode(false);
 flapLayer.setAttribute('class', 'envelope-flap-layer');
 const flap = art.querySelector('.env-closed-flap');
-flap.removeAttribute('clip-path');
 flapLayer.append(flap);
-const seal = art.querySelector('.wax-seal-svg');
+const seal = art.querySelector('.seal');
 flapLayer.append(seal);
 front.append(art.querySelector('.env-front'));
-art.querySelector('.env-open-flap')?.remove();
-art.querySelector('.preview-letter')?.remove();
 stage.append(front, flapLayer);
 const envelopeWrap = document.querySelector('#envelopeWrap');
 letterDialog.inert = true;
 let state = 'closed';
 let typingTimer;
-const TIMING = { total: 2050, seal: [0, 220], flap: [100, 760], extract: [550, 1420], expand: [1190, 2050] };
+const TIMING = { total: 2050, seal: [0, 380], flap: [100, 760], extract: [550, 1420], expand: [1190, 2050] };
 let position = 0;
 const clamp = v => Math.min(1, Math.max(0, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -49,10 +52,10 @@ function render(progress) {
   flap.setAttribute('transform', `translate(0 103) scale(1 ${projection}) translate(0 -103)`);
   flapLayer.classList.toggle('is-back', projection < 0);
   flapLayer.style.zIndex = projection < 0 ? '1' : '5';
-  flap.style.filter = `brightness(${0.82 + 0.18 * Math.abs(projection)})`;
+  flap.style.filter = `brightness(${0.86 + 0.14 * Math.abs(projection)}) drop-shadow(0 2px 3px #8a245033)`;
   seal.style.opacity = 1 - released;
   seal.style.visibility = released === 1 ? 'hidden' : 'visible';
-  seal.setAttribute('transform', `translate(260 224) scale(${1 - .08 * released}) translate(-260 -224)`);
+  seal.setAttribute('transform', `translate(260 ${238 + 26 * released}) rotate(${70 * released}) scale(${1 + .3 * released}) translate(-260 -238)`);
   const w = envelopeWrap.offsetWidth;
   const h = stage.clientHeight;
   const viewportWidth = stage.clientWidth;
@@ -65,7 +68,7 @@ function render(progress) {
   letterDialog.style.top = `${mix(paperY, h * (portrait ? .46 : .45), expanded)}px`;
   // The folded note nearly fills the pocket; its reading size grows only modestly.
   const paperWidth = mix(w * .76, Math.min(650, viewportWidth * .90, w * .98), expanded);
-  const paperHeight = mix(w * .42, Math.min(650, h * .74, w * .86), expanded);
+  const paperHeight = mix(w * .42, Math.min(650, h * .74, w * (portrait ? 1.3 : .86)), expanded);
   letterDialog.style.width = `${paperWidth}px`;
   letterDialog.style.height = `${paperHeight}px`;
   letterDialog.style.setProperty('--paper-radius', `${mix(5, 10, expanded)}px`);
@@ -91,28 +94,34 @@ function play(target) {
 }
 window.addEventListener('resize', () => render(position));
 render(0);
-function createParticles() {
-  const symbols = ['♥', '♡', '✦', '✧', '•'];
+function createSnow() {
   const fragment = document.createDocumentFragment();
-  for (let i = 0; i < CONFIG.particles; i++) {
+  for (let i = 0; i < CONFIG.snowflakes; i++) {
     const item = document.createElement('span');
-    item.className = 'particle';
-    item.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    const values = { x: `${Math.random()*100}%`, size: `${9+Math.random()*22}px`, duration: `${13+Math.random()*18}s`, delay: `${-Math.random()*26}s`, drift: `${-95+Math.random()*190}px`, r: `${-35+Math.random()*70}deg`, alpha: .2+Math.random()*.46 };
+    const isFlake = i % 5 === 0;
+    item.className = `snow-item${isFlake ? '' : ' snow-dot'}`;
+    if (isFlake) item.innerHTML = '<svg><use href="#flake" /></svg>';
+    const size = isFlake ? 12 + Math.random() * 12 : 3 + Math.random() * 6;
+    const values = { x: `${Math.random()*100}%`, size: `${size}px`, duration: `${12+Math.random()*14}s`, delay: `${-Math.random()*26}s`, drift: `${-60+Math.random()*120}px`, alpha: .5+Math.random()*.45 };
     for (const [key, value] of Object.entries(values)) item.style.setProperty(`--${key}`, value);
     fragment.append(item);
   }
-  particles.append(fragment);
+  snow.append(fragment);
 }
 function stopTyping() { clearTimeout(typingTimer); cursor.classList.remove('is-visible'); }
 function typeMessage() {
   stopTyping();
   typedText.textContent = '';
+  typedMessage.classList.toggle('is-long', CONFIG.message.length > 110);
+  if (!CONFIG.message) return;
   if (motion.matches) { typedText.textContent = CONFIG.message; return; }
   cursor.classList.add('is-visible');
   let index = 0;
   function write() {
+    // Sigue el texto mientras se escribe, salvo que ella haya subido a releer.
+    const following = messageArea.scrollHeight - messageArea.scrollTop - messageArea.clientHeight < 60;
     typedText.textContent = CONFIG.message.slice(0, ++index);
+    if (following) messageArea.scrollTop = messageArea.scrollHeight;
     if (index < CONFIG.message.length) typingTimer = setTimeout(write, CONFIG.message[index-1] === ' ' ? CONFIG.typingSpeed*.55 : CONFIG.typingSpeed);
     else typingTimer = setTimeout(stopTyping, 850);
   }
@@ -120,7 +129,7 @@ function typeMessage() {
 }
 async function openEnvelope() {
   if (state !== 'closed') return;
-  state = 'opening'; envelopeButton.disabled = true;
+  state = 'opening'; app.classList.add('is-open'); envelopeButton.disabled = true;
   await play(1);
   app.classList.add('is-reading'); letterDialog.inert = false; state = 'reading';
   typeMessage(); closeLetter.focus({preventScroll:true});
@@ -130,9 +139,9 @@ async function closeFullLetter() {
   state = 'closing'; stopTyping(); letterDialog.inert = true;
   app.classList.remove('is-reading'); typedText.textContent = '';
   await play(0);
-  state = 'closed'; envelopeButton.disabled = false; envelopeButton.focus({preventScroll:true});
+  state = 'closed'; app.classList.remove('is-open'); envelopeButton.disabled = false; envelopeButton.focus({preventScroll:true});
 }
 envelopeButton.addEventListener('click', openEnvelope);
 closeLetter.addEventListener('click', closeFullLetter);
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeFullLetter(); });
-createParticles();
+createSnow();
