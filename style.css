@@ -16,6 +16,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { width: 100%; height: 100%; margin: 0; }
 body {
   overflow: hidden;
@@ -84,10 +85,35 @@ button { font: inherit; }
 .close-letter:focus-visible { outline: 2px solid var(--raspberry); outline-offset: -3px; }
 
 /* El margen libra las flores; si el texto es largo, se desplaza aquí dentro. */
-.message-area { position: absolute; inset: min(21%, 118px) 10%; display: flex; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #eba9be transparent; -webkit-mask-image: linear-gradient(transparent, #000 16px calc(100% - 16px), transparent); mask-image: linear-gradient(transparent, #000 16px calc(100% - 16px), transparent); }
+.message-area { position: absolute; inset: min(21%, 118px) 10%; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #eba9be transparent; -webkit-mask-image: linear-gradient(transparent, #000 16px calc(100% - 16px), transparent); mask-image: linear-gradient(transparent, #000 16px calc(100% - 16px), transparent); }
 .typed-message { width: 100%; margin: auto; padding: 16px 8px; text-align: center; font-size: clamp(1.5rem, min(5.4vw, 6.4dvh), 2.9rem); line-height: 1.45; text-wrap: balance; overflow-wrap: break-word; }
 .typed-message.is-long { font-size: clamp(1.05rem, 2.4vw, 1.3rem); line-height: 1.85; text-align: left; text-wrap: pretty; }
+.typed-message:has(+ .more:not([hidden])) { margin-bottom: 0; }
 #typedText { white-space: pre-wrap; }
+
+/* Botones e invitación */
+.message-area.is-invite { inset: 8% 9% 14%; }
+.pill { flex: none; min-height: 46px; padding: 8px 24px 10px; border: 0; border-radius: 999px; background: var(--raspberry); color: #fff; font-size: 1.1rem; line-height: 1.3; cursor: pointer; }
+.pill:hover { background: #9c2150; }
+.pill:focus-visible, .back:focus-visible, .music-toggle:focus-visible { outline: 2px solid var(--raspberry); outline-offset: 3px; }
+.more { align-self: center; margin: 10px auto auto; margin-bottom: 22px; animation: appear 600ms ease both; }
+.invite { width: 100%; margin: auto; padding: 14px 4px; text-align: center; animation: appear 500ms ease both; }
+.cup { display: block; width: clamp(84px, 26%, 130px); margin: 0 auto 6px; }
+.steam path { animation: steam 3.2s ease-in-out infinite alternate; }
+.steam path:nth-child(2) { animation-delay: -1.1s; }
+.steam path:nth-child(3) { animation-delay: -2.2s; }
+.invite h2 { margin: 0 0 10px; font-size: clamp(1.45rem, 5vw, 2.1rem); font-weight: 400; line-height: 1.25; outline: none; }
+.invite p { max-width: 24em; margin: 0 auto 10px; font-size: clamp(1.05rem, 2.2vw, 1.2rem); line-height: 1.6; text-wrap: balance; }
+.invite .pill { margin-top: 6px; }
+.invite .accepted { margin: 0 auto; color: var(--raspberry); }
+.invite .accepted:empty { display: none; }
+.back { display: block; min-height: 44px; margin: 4px auto 0; padding: 6px 14px; border: 0; border-radius: 999px; background: none; color: var(--ink); font-size: 1rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+@keyframes steam { from { opacity: .35; transform: translateY(3px); } to { opacity: 1; transform: translateY(-2px); } }
+
+.music-toggle { position: fixed; z-index: 10; top: max(6px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--snow); color: var(--raspberry); cursor: pointer; }
+.music-off { visibility: hidden; }
+.is-muted .music-off { visibility: visible; }
 .close-letter, .message-area { opacity: 0; visibility: hidden; transition: opacity 180ms ease; }
 .is-reading .close-letter, .is-reading .message-area { opacity: 1; visibility: visible; }
 .cursor { display: none; width: 2px; height: .85em; margin-left: 4px; background: currentColor; vertical-align: -.04em; }
@@ -106,6 +132,12 @@ button { font: inherit; }
   .paper-flowers { width: min(24%, 110px); }
   .paper-snapdragons { width: 84px; }
   .message-area { inset: 17% 17%; }
+  .message-area.is-invite { inset: 6% 18%; }
+}
+@media (max-height: 620px) {
+  .cup { display: none; }
+  .invite h2 { margin-bottom: 4px; font-size: 1.4rem; }
+  .invite p { margin-bottom: 6px; font-size: 1.05rem; line-height: 1.45; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

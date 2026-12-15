@@ -32,6 +32,13 @@ const closeLetter = document.querySelector('#closeLetter');
 const messageArea = document.querySelector('#messageArea');
 const typedMessage = document.querySelector('#typedMessage');
 const typedText = document.querySelector('#typedText');
+const moreButton = document.querySelector('#moreButton');
+const invite = document.querySelector('#invite');
+const inviteTitle = document.querySelector('#inviteTitle');
+const acceptButton = document.querySelector('#acceptButton');
+const accepted = document.querySelector('#accepted');
+const backButton = document.querySelector('#backButton');
+const musicToggle = document.querySelector('#musicToggle');
 const cursor = document.querySelector('#cursor');
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const art = envelopeButton.querySelector('svg');
@@ -128,28 +135,89 @@ function createSnow() {
   }
   snow.append(fragment);
 }
+// Los snapdragons se abren de abajo hacia arriba conforme avanza la carta.
+const BLOOMS_PER_STEM = 10;
+const blooms = [];
+for (const stem of document.querySelectorAll('.paper-snapdragons use')) {
+  const plant = document.querySelector('#snapdragon').cloneNode(true);
+  plant.removeAttribute('id');
+  for (const name of ['transform', 'color']) plant.setAttribute(name, stem.getAttribute(name));
+  stem.replaceWith(plant);
+  plant.querySelectorAll('use').forEach((node, order) => blooms.push({ node, order, base: node.getAttribute('transform'), open: -1 }));
+}
+function setBloom(progress) {
+  for (const bloom of blooms) {
+    const t = clamp((progress * (BLOOMS_PER_STEM + 1.5) - bloom.order) / 2.5);
+    const open = 1 - (1 - t) ** 3;
+    if (open === bloom.open) continue;
+    bloom.open = open;
+    bloom.node.setAttribute('transform', `${bloom.base} scale(${open.toFixed(3)})`);
+  }
+}
+setBloom(0);
 function stopTyping() { clearTimeout(typingTimer); cursor.classList.remove('is-visible'); }
+function isFollowing() { return messageArea.scrollHeight - messageArea.scrollTop - messageArea.clientHeight < 60; }
+function finishTyping() {
+  const following = isFollowing() && !motion.matches;
+  stopTyping();
+  setBloom(1);
+  moreButton.hidden = false;
+  if (following) messageArea.scrollTop = messageArea.scrollHeight;
+}
+function showInvite(visible) {
+  typedMessage.hidden = visible;
+  moreButton.hidden = visible;
+  invite.hidden = !visible;
+  messageArea.classList.toggle('is-invite', visible);
+  messageArea.scrollTop = visible ? 0 : messageArea.scrollHeight;
+  (visible ? inviteTitle : moreButton).focus({preventScroll:true});
+}
+function resetLetter() {
+  typedText.textContent = '';
+  typedMessage.hidden = false;
+  moreButton.hidden = true;
+  invite.hidden = true;
+  messageArea.classList.remove('is-invite');
+  acceptButton.hidden = false;
+  accepted.textContent = '';
+}
+function acceptInvite() {
+  acceptButton.hidden = true;
+  accepted.textContent = 'Entonces es una cita. Dime qué día y ahí estaré.';
+  backButton.focus({preventScroll:true});
+}
+let muted = false;
+function toggleMusic() {
+  muted = !muted;
+  musicToggle.classList.toggle('is-muted', muted);
+  musicToggle.setAttribute('aria-label', muted ? 'Activar la música' : 'Silenciar la música');
+  if (muted) musicBox.pause(); else musicBox.play();
+}
 function typeMessage() {
   stopTyping();
   typedText.textContent = '';
   typedMessage.classList.toggle('is-long', CONFIG.message.length > 110);
+  setBloom(CONFIG.message ? 0 : 1);
   if (!CONFIG.message) return;
-  if (motion.matches) { typedText.textContent = CONFIG.message; return; }
+  if (motion.matches) { typedText.textContent = CONFIG.message; finishTyping(); return; }
   cursor.classList.add('is-visible');
   let index = 0;
   function write() {
     // Sigue el texto mientras se escribe, salvo que ella haya subido a releer.
-    const following = messageArea.scrollHeight - messageArea.scrollTop - messageArea.clientHeight < 60;
+    const following = isFollowing();
     typedText.textContent = CONFIG.message.slice(0, ++index);
+    setBloom(index / CONFIG.message.length);
     if (following) messageArea.scrollTop = messageArea.scrollHeight;
     if (index < CONFIG.message.length) typingTimer = setTimeout(write, CONFIG.message[index-1] === ' ' ? CONFIG.typingSpeed*.55 : CONFIG.typingSpeed);
-    else typingTimer = setTimeout(stopTyping, 850);
+    else typingTimer = setTimeout(finishTyping, 850);
   }
   write();
 }
 async function openEnvelope() {
   if (state !== 'closed') return;
   state = 'opening'; app.classList.add('is-open'); envelopeButton.disabled = true;
+  musicToggle.hidden = false;
+  if (!muted) musicBox.play();
   await play(1);
   app.classList.add('is-reading'); letterDialog.inert = false; state = 'reading';
   typeMessage(); closeLetter.focus({preventScroll:true});
@@ -157,11 +225,16 @@ async function openEnvelope() {
 async function closeFullLetter() {
   if (state !== 'reading') return;
   state = 'closing'; stopTyping(); letterDialog.inert = true;
-  app.classList.remove('is-reading'); typedText.textContent = '';
+  app.classList.remove('is-reading'); resetLetter(); musicToggle.hidden = true; musicBox.pause();
   await play(0);
+  setBloom(0);
   state = 'closed'; app.classList.remove('is-open'); envelopeButton.disabled = false; envelopeButton.focus({preventScroll:true});
 }
 envelopeButton.addEventListener('click', openEnvelope);
 closeLetter.addEventListener('click', closeFullLetter);
+moreButton.addEventListener('click', () => showInvite(true));
+backButton.addEventListener('click', () => showInvite(false));
+acceptButton.addEventListener('click', acceptInvite);
+musicToggle.addEventListener('click', toggleMusic);
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeFullLetter(); });
 createSnow();
