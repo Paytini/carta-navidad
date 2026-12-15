@@ -1,7 +1,7 @@
 // "Noche de paz" (F. X. Gruber, 1818, dominio público) en versión cajita musical.
 // Se genera en el navegador: no necesita ningún archivo de audio.
 const MUSIC = {
-  volume: 0.5,   // de 0 a 1
+  volume: 1.4,   // más alto = más fuerte; un limitador evita que se distorsione
   beat: 0.5,     // segundos por corchea; más alto = más lento
   // Cada compás suma 6 corcheas: [nota, duración].
   melody: [
@@ -91,10 +91,15 @@ const musicBox = (() => {
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context || playing) return;
     if (!context) {
+      // En iPhone permite que se oiga aunque el teléfono esté en modo silencio.
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
       context = new Context();
       master = context.createGain();
       master.gain.value = 0;
-      master.connect(context.destination);
+      const limiter = context.createDynamicsCompressor();
+      limiter.threshold.value = -6;
+      limiter.ratio.value = 12;
+      master.connect(limiter).connect(context.destination);
       room = createRoom(context, master);
       loopStart = context.currentTime + .3;
     }
