@@ -66,6 +66,42 @@
           </g>
         </symbol>
 
+        <!-- Snapdragon: las flores de la primera cita -->
+        <linearGradient id="snapUpper" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffb3cb" />
+          <stop offset="1" stop-color="#e8628f" />
+        </linearGradient>
+        <g id="snapBloom">
+          <path d="M0 3 C-6 -3 -18 -5 -17 -15 C-16 -23 -4 -23 0 -16 C4 -23 16 -23 17 -15 C18 -5 6 -3 0 3Z" fill="url(#snapUpper)" stroke="#d04f7d" stroke-opacity=".45" stroke-width=".8" />
+          <path d="M-9 -2 Q0 -8 9 -2 Q0 3 -9 -2Z" fill="#b52d62" />
+          <path d="M0 -2 C-8 -4 -18 0 -17 9 C-16 15 -9 16 -7 13 C-6 20 6 20 7 13 C9 16 16 15 17 9 C18 0 8 -4 0 -2Z" fill="currentColor" stroke="#d04f7d" stroke-opacity=".45" stroke-width=".8" />
+          <path d="M-7 2 Q-6 -3 0 -1 Q6 -3 7 2 Q4 7 0 5 Q-4 7 -7 2Z" fill="#ffe1a1" />
+        </g>
+        <g id="snapdragon">
+          <path d="M0 0 Q-3 -90 0 -206" fill="none" stroke="#4f8570" stroke-width="4" stroke-linecap="round" />
+          <g fill="#4f8570">
+            <path d="M0 -12 C-18 -22 -28 -42 -27 -60 C-12 -50 -2 -34 0 -12Z" />
+            <path d="M0 -24 C16 -32 27 -48 28 -68 C12 -60 2 -44 0 -24Z" />
+          </g>
+          <g fill="#f58fb0" stroke="#4f8570" stroke-width="1">
+            <ellipse cx="0" cy="-208" rx="3.6" ry="6" />
+            <ellipse cx="-5" cy="-197" rx="4" ry="6.5" transform="rotate(-24 -5 -197)" />
+            <ellipse cx="5" cy="-192" rx="4.2" ry="6.8" transform="rotate(24 5 -192)" />
+            <ellipse cx="-6" cy="-183" rx="4.8" ry="7.4" transform="rotate(-24 -6 -183)" />
+            <ellipse cx="6" cy="-178" rx="5" ry="7.6" transform="rotate(24 6 -178)" />
+          </g>
+          <use href="#snapBloom" transform="translate(-15.0 -72.0) rotate(-20) scale(0.98)" />
+          <use href="#snapBloom" transform="translate(15.0 -85.0) rotate(20) scale(0.98)" />
+          <use href="#snapBloom" transform="translate(-13.1 -99.4) rotate(-20) scale(0.85)" />
+          <use href="#snapBloom" transform="translate(13.1 -110.7) rotate(20) scale(0.85)" />
+          <use href="#snapBloom" transform="translate(-11.1 -123.6) rotate(-20) scale(0.73)" />
+          <use href="#snapBloom" transform="translate(11.1 -133.2) rotate(20) scale(0.73)" />
+          <use href="#snapBloom" transform="translate(-9.2 -144.6) rotate(-20) scale(0.60)" />
+          <use href="#snapBloom" transform="translate(9.2 -152.5) rotate(20) scale(0.60)" />
+          <use href="#snapBloom" transform="translate(-7.2 -162.4) rotate(-20) scale(0.47)" />
+          <use href="#snapBloom" transform="translate(7.2 -168.6) rotate(20) scale(0.47)" />
+        </g>
+
         <symbol id="pine" viewBox="0 0 120 190" overflow="visible">
           <rect x="54" y="160" width="12" height="30" rx="3" fill="#94456a" />
           <path d="M60 78 C74 112 94 138 114 158 Q86 174 60 168 Q34 174 6 158 C26 138 46 112 60 78Z" fill="url(#pineFill)" />
@@ -187,6 +223,11 @@
               <use href="#leaf" transform="translate(50 90) rotate(188) scale(1.05)" />
               <use href="#nochebuena" x="-12" y="-12" width="140" height="140" />
               <use href="#nochebuena" x="1" y="100" width="54" height="54" />
+            </svg>
+            <svg class="paper-snapdragons" viewBox="0 0 260 160" aria-hidden="true" focusable="false">
+              <use href="#snapdragon" color="#ffd3e0" transform="translate(12 168) rotate(67) scale(.82)" />
+              <use href="#snapdragon" color="#ffdfe8" transform="translate(20 172) rotate(5) scale(.72)" />
+              <use href="#snapdragon" color="#ffc3d6" transform="translate(14 170) rotate(37) scale(.82)" />
             </svg>
             <button class="close-letter" id="closeLetter" type="button" aria-label="Cerrar la carta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18" /></svg></button>
             <div class="message-area" id="messageArea">

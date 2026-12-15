@@ -1,6 +1,26 @@
 const CONFIG = {
-  message: "", // Escribe aquí tu carta, entre las comillas. Usa \n para un salto de línea.
-  typingSpeed: 54,
+  // La carta va entre los dos acentos graves (`). Los saltos de línea se respetan.
+  message: `Hermosa:
+
+Nos conocimos en internet, hasta que los dos dijimos que queríamos vernos en persona. Así terminamos en aquel café, y yo llegué con un ramo de snapdragons. Una flor rara para una primera cita, lo sé. Pero tú tampoco te pareces a nadie.
+
+A veces pienso en lo fácil que hubiera sido no coincidir. Con tanta gente del otro lado de una pantalla, me tocaste tú. Gracias por haberle dicho que sí a ese café.
+
+¿Sabías que los snapdragons no florecen de golpe? Se abren poco a poco, de abajo hacia arriba. Creo que así te he ido queriendo: cada día se abre algo nuevo.
+
+Esta vez te traigo nochebuenas, un poco de nieve y todo el rosa que pude juntar, porque es tu color. Y si miras bien la esquina de esta carta, verás que los snapdragons también volvieron.
+
+Me encanta tu sonrisa. Me encanta la gentileza con la que tratas a las personas y ese corazón tan hermoso que tienes. Y me encanta lo sensible que eres, porque sientes las cosas de verdad. No cambies eso nunca: es de lo más bonito que hay en ti.
+
+Y cuando sentir tanto te pese, no tienes que poder con todo. Búscame. Quiero estar contigo en los días bonitos y también en los otros.
+
+Todavía nos quedan muchos cafés, muchas pláticas y muchas flores raras por descubrir. Quiero que todo eso sea contigo.
+
+Si pudiera volver a ese café, llevaría las mismas flores raras y las mismas ganas de conocerte. Y te elegiría otra vez.
+
+Feliz Navidad, Hermosa.
+Con todo mi amor.`,
+  typingSpeed: 32,
   snowflakes: 60,
 };
 const app = document.querySelector('#app');
